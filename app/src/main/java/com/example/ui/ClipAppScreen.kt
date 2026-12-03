@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.CaptureActivity
 import com.example.model.ClipItem
 import com.example.service.ClipboardNotificationService
 import com.example.service.ScreenTextService
@@ -253,7 +254,7 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Permite pulsar '📋 Copiar' y '👁️ Copiar Pantalla' desde la barra de notificaciones mientras usas cualquier otra app.",
+                        text = "Permite elegir y copiar exactamente el texto deseado desde la barra de notificaciones mientras navegas o usas cualquier app.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                     )
@@ -278,14 +279,14 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ScreenSearchDesktop,
+                                imageVector = Icons.Default.SelectAll,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Copia de Texto en Pantalla",
+                                text = "Selector de Texto en Pantalla",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -293,10 +294,10 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
                         if (ScreenTextService.instance != null) {
                             Button(
                                 onClick = {
-                                    ScreenTextService.instance?.captureAllScreenText()
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("¡Texto de pantalla copiado!")
+                                    val captureIntent = Intent(context, CaptureActivity::class.java).apply {
+                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                     }
+                                    context.startActivity(captureIntent)
                                 },
                                 modifier = Modifier.height(32.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
@@ -304,7 +305,7 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
                                     containerColor = MaterialTheme.colorScheme.tertiary
                                 )
                             ) {
-                                Text("Copiar Ahora", style = MaterialTheme.typography.labelSmall)
+                                Text("Elegir Texto", style = MaterialTheme.typography.labelSmall)
                             }
                         } else {
                             Button(
@@ -332,9 +333,9 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
 
                     Text(
                         text = if (ScreenTextService.instance != null) {
-                            "✅ Servicio de accesibilidad ACTIVO. Pulsa 'Copiar Ahora' o usa la barra de notificaciones desde cualquier app o web."
+                            "✅ Servicio ACTIVO. Toca 'Elegir Texto' o pulsa la notificación en cualquier momento para seleccionar qué parte copiar."
                         } else {
-                            "Extrae y copia al portapapeles cualquier texto que aparezca en pantalla desde cualquier app o página web."
+                            "Permite seleccionar con precisión únicamente el texto que deseas de cualquier página web o aplicación."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)

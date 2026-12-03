@@ -79,15 +79,14 @@ class ClipboardNotificationService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("ClipSync: Toca para Copiar")
-            .setContentText("Pulsa aquí para copiar el texto de la pantalla o portapapeles")
+            .setContentTitle("ClipSync: Selector de Texto")
+            .setContentText("Toca para elegir y copiar texto de la pantalla")
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentIntent(capturePendingIntent) // Tapping copies instantly!
+            .setContentIntent(capturePendingIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(android.R.drawable.ic_menu_save, "📋 Copiar Ahora", capturePendingIntent)
-            .addAction(android.R.drawable.ic_menu_view, "👁️ Copiar Pantalla", screenPendingIntent)
-            .addAction(android.R.drawable.ic_menu_agenda, "📂 Abrir App", openPendingIntent)
+            .addAction(android.R.drawable.ic_menu_search, "🔍 Elegir Texto", capturePendingIntent)
+            .addAction(android.R.drawable.ic_menu_agenda, "📂 Abrir Historial", openPendingIntent)
             .build()
     }
 }

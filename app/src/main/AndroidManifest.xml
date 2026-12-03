@@ -34,6 +34,11 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
+            android:name=".TextSelectionActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".ProcessTextActivity"
             android:exported="true"
             android:label="Guardar en ClipSync"

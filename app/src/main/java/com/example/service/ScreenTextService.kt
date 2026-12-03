@@ -49,6 +49,13 @@ class ScreenTextService : AccessibilityService() {
         return START_NOT_STICKY
     }
 
+    fun getScreenTextBlocks(): ArrayList<String> {
+        val rootNode = rootInActiveWindow ?: return arrayListOf()
+        val textList = mutableListOf<String>()
+        extractTextFromNode(rootNode, textList)
+        return ArrayList(textList.distinct().filter { it.isNotBlank() })
+    }
+
     fun captureAllScreenText() {
         val rootNode = rootInActiveWindow
         if (rootNode == null) {
