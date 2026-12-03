@@ -290,30 +290,52 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
-                        Button(
-                            onClick = {
-                                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                }
-                                context.startActivity(intent)
-                                scope.launch {
-                                    snackbarHostState.showSnackbar("Busca 'ClipSync' en Accesibilidad y actívalo")
-                                }
-                            },
-                            modifier = Modifier.height(32.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.tertiary
-                            )
-                        ) {
-                            Text("Habilitar", style = MaterialTheme.typography.labelSmall)
+                        if (ScreenTextService.instance != null) {
+                            Button(
+                                onClick = {
+                                    ScreenTextService.instance?.captureAllScreenText()
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("¡Texto de pantalla copiado!")
+                                    }
+                                },
+                                modifier = Modifier.height(32.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiary
+                                )
+                            ) {
+                                Text("Copiar Ahora", style = MaterialTheme.typography.labelSmall)
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                    }
+                                    context.startActivity(intent)
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("Busca 'ClipSync' en Accesibilidad y actívalo")
+                                    }
+                                },
+                                modifier = Modifier.height(32.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiary
+                                )
+                            ) {
+                                Text("Habilitar", style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Extrae y copia al portapapeles cualquier texto que aparezca en pantalla desde cualquier app o página web.",
+                        text = if (ScreenTextService.instance != null) {
+                            "✅ Servicio de accesibilidad ACTIVO. Pulsa 'Copiar Ahora' o usa la barra de notificaciones desde cualquier app o web."
+                        } else {
+                            "Extrae y copia al portapapeles cualquier texto que aparezca en pantalla desde cualquier app o página web."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                     )

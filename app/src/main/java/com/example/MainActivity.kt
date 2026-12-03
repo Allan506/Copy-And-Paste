@@ -1,6 +1,9 @@
 package com.example
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.data.ClipRepository
 import com.example.ui.AuthScreen
 import com.example.ui.ClipAppScreen
 import com.example.ui.theme.MyApplicationTheme
@@ -20,9 +24,13 @@ import com.example.viewmodel.ClipViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels()
+    private var lastSyncedText: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,6 +108,32 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        autoSyncClipboard()
+    }
+
+    private fun autoSyncClipboard() {
+        try {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clipData = clipboard.primaryClip
+            if (clipData != null && clipData.itemCount > 0) {
+                val text = clipData.getItemAt(0).text?.toString()?.trim().orEmpty()
+                if (text.isNotBlank() && text != lastSyncedText) {
+                    lastSyncedText = text
+                    val uid = Firebase.auth.currentUser?.uid ?: "local_user"
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val repository = ClipRepository(applicationContext, uid)
+                        repository.addClip(text)
+                    }
+                    Toast.makeText(this, "📋 Texto copiado detectado y guardado", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "AutoSync error", e)
         }
     }
 }

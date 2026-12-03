@@ -42,10 +42,10 @@ class ClipboardNotificationService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "ClipSync Barra Rápida",
+                "ClipSync Copia Rápida",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Controles rápidos de copia de texto y pantalla"
+                description = "Toca la notificación para copiar la pantalla o el portapapeles"
                 setShowBadge(false)
             }
             val manager = getSystemService(NotificationManager::class.java)
@@ -54,22 +54,23 @@ class ClipboardNotificationService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        val openPendingIntent = PendingIntent.getActivity(
-            this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE
-        )
-
-        // 1. Capture clipboard with focused Activity to bypass Android 10-14 background restrictions
+        // 1. Tapping the notification itself copies immediately!
         val captureIntent = Intent(this, CaptureActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val capturePendingIntent = PendingIntent.getActivity(
             this, 1, captureIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        // 2. Extract visible screen text using AccessibilityService
+        // 2. Open full app action
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPendingIntent = PendingIntent.getActivity(
+            this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE
+        )
+
+        // 3. Screen text extraction action
         val screenIntent = Intent(this, ScreenTextService::class.java).apply {
             action = ScreenTextService.ACTION_EXTRACT_SCREEN_TEXT
         }
@@ -78,14 +79,15 @@ class ClipboardNotificationService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("ClipSync: Barra de Copia Rápida")
-            .setContentText("Toca para abrir o usa los botones para copiar")
+            .setContentTitle("ClipSync: Toca para Copiar")
+            .setContentText("Pulsa aquí para copiar el texto de la pantalla o portapapeles")
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentIntent(openPendingIntent)
+            .setContentIntent(capturePendingIntent) // Tapping copies instantly!
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(android.R.drawable.ic_menu_save, "📋 Copiar Portapapeles", capturePendingIntent)
+            .addAction(android.R.drawable.ic_menu_save, "📋 Copiar Ahora", capturePendingIntent)
             .addAction(android.R.drawable.ic_menu_view, "👁️ Copiar Pantalla", screenPendingIntent)
+            .addAction(android.R.drawable.ic_menu_agenda, "📂 Abrir App", openPendingIntent)
             .build()
     }
 }

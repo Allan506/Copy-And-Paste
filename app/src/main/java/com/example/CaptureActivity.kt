@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import com.example.data.ClipRepository
+import com.example.service.ScreenTextService
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,16 @@ class CaptureActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        var captured = false
+
+        // 1. Try reading screen text if Accessibility is active
+        val screenService = ScreenTextService.instance
+        if (screenService != null) {
+            screenService.captureAllScreenText()
+            captured = true
+        }
+
+        // 2. Also capture current clipboard
         try {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clipData = clipboard.primaryClip
@@ -27,15 +38,18 @@ class CaptureActivity : Activity() {
                         val repository = ClipRepository(applicationContext, uid)
                         repository.addClip(text)
                     }
-                    Toast.makeText(this, "📋 ¡Texto guardado en ClipSync!", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, "El portapapeles está vacío", Toast.LENGTH_SHORT).show()
+                    if (!captured) {
+                        Toast.makeText(this, "📋 ¡Texto guardado en ClipSync!", Toast.LENGTH_SHORT).show()
+                    }
+                    captured = true
                 }
-            } else {
-                Toast.makeText(this, "No hay texto copiado en el portapapeles", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Error al capturar: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            android.util.Log.e("CaptureActivity", "Error reading clipboard", e)
+        }
+
+        if (!captured) {
+            Toast.makeText(this, "No se detectó texto en portapapeles ni pantalla", Toast.LENGTH_SHORT).show()
         }
 
         finish()
