@@ -21,7 +21,10 @@ import androidx.compose.ui.unit.sp
 import com.example.viewmodel.AuthViewModel
 
 @Composable
-fun AuthScreen(authViewModel: AuthViewModel) {
+fun AuthScreen(
+    authViewModel: AuthViewModel,
+    onContinueOffline: () -> Unit
+) {
     val context = LocalContext.current
     val isLoading by authViewModel.isLoading.collectAsState()
     val errorMessage by authViewModel.errorMessage.collectAsState()
@@ -74,13 +77,13 @@ fun AuthScreen(authViewModel: AuthViewModel) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Universal clipboard history, smart AI organization, and secure cloud sync across all your devices.",
+                text = "Portapapeles universal, traducción con IA y sincronización en la nube para todos tus dispositivos.",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             if (errorMessage != null) {
                 Text(
@@ -121,11 +124,27 @@ fun AuthScreen(authViewModel: AuthViewModel) {
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Sign in with Google",
+                            text = "Iniciar sesión con Google",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onContinueOffline,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .testTag("continue_offline_button"),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = "Continuar en modo local",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
     }

@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
             MyApplicationTheme {
                 var initError by remember { mutableStateOf<String?>(null) }
                 var currentUser by remember { mutableStateOf<com.google.firebase.auth.FirebaseUser?>(null) }
+                var isLocalMode by remember { mutableStateOf(false) }
 
                 LaunchedEffect(Unit) {
                     try {
@@ -69,21 +70,28 @@ class MainActivity : ComponentActivity() {
                     if (initError != null) {
                         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Initialization Error", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(initError!!, style = MaterialTheme.typography.bodyMedium)
+                                Text("Iniciando ClipSync", style = MaterialTheme.typography.titleLarge)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(onClick = { initError = null; isLocalMode = true }) {
+                                    Text("Entrar a la aplicación")
+                                }
                             }
                         }
                     } else {
                         val user = currentUser
-                        if (user == null) {
-                            AuthScreen(authViewModel = authViewModel)
+                        if (user == null && !isLocalMode) {
+                            AuthScreen(
+                                authViewModel = authViewModel,
+                                onContinueOffline = { isLocalMode = true }
+                            )
                         } else {
-                            key(user.uid) {
-                                val clipViewModel = remember { ClipViewModel(applicationContext, user.uid) }
+                            val activeUid = user?.uid ?: "local_user"
+                            key(activeUid) {
+                                val clipViewModel = remember(activeUid) { ClipViewModel(applicationContext, activeUid) }
                                 ClipAppScreen(
                                     clipViewModel = clipViewModel,
                                     onSignOut = {
+                                        isLocalMode = false
                                         authViewModel.signOut()
                                     }
                                 )
