@@ -1,0 +1,18 @@
+{
+  "entities": {
+    "Clip": {
+      "path": "users/{userId}/clips/{clipId}",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "isPinned": { "type": "bool" },
+        "createdAt": { "type": "timestamp" },
+        "sourceApp": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "userId": { "type": "string" }
+      }
+    }
+  }
+}
