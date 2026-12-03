@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">ClipSync</string>
     <string name="default_web_client_id" translatable="false">772766423169-6utjttcqcr670ci0u2j71r4emk7jvi51.apps.googleusercontent.com</string>
+    <string name="accessibility_service_description">Permite a ClipSync copiar y extraer texto de cualquier aplicación o sitio web que esté en pantalla.</string>
 </resources>

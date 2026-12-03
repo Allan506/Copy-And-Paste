@@ -1,32 +1,24 @@
 package com.example.service
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.example.CaptureActivity
 import com.example.MainActivity
 import com.example.R
-import com.example.data.ClipRepository
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 
 class ClipboardNotificationService : Service() {
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
         const val CHANNEL_ID = "clipsync_notification_channel"
         const val NOTIFICATION_ID = 1001
-        const val ACTION_CAPTURE = "com.example.ACTION_CAPTURE_CLIP"
 
         fun startService(context: Context) {
             val intent = Intent(context, ClipboardNotificationService::class.java)
@@ -41,15 +33,8 @@ class ClipboardNotificationService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_CAPTURE -> {
-                captureClipboard()
-            }
-            else -> {
-                createNotificationChannel()
-                startForeground(NOTIFICATION_ID, buildNotification())
-            }
-        }
+        createNotificationChannel()
+        startForeground(NOTIFICATION_ID, buildNotification())
         return START_STICKY
     }
 
@@ -57,17 +42,18 @@ class ClipboardNotificationService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "ClipSync Quick Bar",
+                "ClipSync Barra Rápida",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Quick access clipboard controls from notification bar"
+                description = "Controles rápidos de copia de texto y pantalla"
+                setShowBadge(false)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
         }
     }
 
-    private fun buildNotification(): android.app.Notification {
+    private fun buildNotification(): Notification {
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -75,36 +61,31 @@ class ClipboardNotificationService : Service() {
             this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        val captureIntent = Intent(this, ClipboardNotificationService::class.java).apply {
-            action = ACTION_CAPTURE
+        // 1. Capture clipboard with focused Activity to bypass Android 10-14 background restrictions
+        val captureIntent = Intent(this, CaptureActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        val capturePendingIntent = PendingIntent.getService(
+        val capturePendingIntent = PendingIntent.getActivity(
             this, 1, captureIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
+        // 2. Extract visible screen text using AccessibilityService
+        val screenIntent = Intent(this, ScreenTextService::class.java).apply {
+            action = ScreenTextService.ACTION_EXTRACT_SCREEN_TEXT
+        }
+        val screenPendingIntent = PendingIntent.getService(
+            this, 2, screenIntent, PendingIntent.FLAG_IMMUTABLE
+        )
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("ClipSync Active")
-            .setContentText("Tap to capture system clipboard instantly")
+            .setContentTitle("ClipSync: Barra de Copia Rápida")
+            .setContentText("Toca para abrir o usa los botones para copiar")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_save, "Capture Clip", capturePendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addAction(android.R.drawable.ic_menu_save, "📋 Copiar Portapapeles", capturePendingIntent)
+            .addAction(android.R.drawable.ic_menu_view, "👁️ Copiar Pantalla", screenPendingIntent)
             .build()
-    }
-
-    private fun captureClipboard() {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clipData = clipboard.primaryClip
-        if (clipData != null && clipData.itemCount > 0) {
-            val text = clipData.getItemAt(0).text?.toString() ?: ""
-            val user = Firebase.auth.currentUser
-            if (text.isNotBlank() && user != null) {
-                serviceScope.launch {
-                    val repo = ClipRepository(applicationContext, user.uid)
-                    repo.addClip(text)
-                }
-            }
-        }
     }
 }
