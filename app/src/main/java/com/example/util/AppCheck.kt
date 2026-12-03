@@ -26,10 +26,13 @@ fun configureAppCheck(context: Context, intent: Intent?) {
             )
             Log.d(TAG, "Installed Debug App Check Provider Factory")
         } else {
+            val siteKey = try {
+                context.getString(R.string.recaptcha_site_key)
+            } catch (e: Exception) {
+                "6LdXcD4uAAAAANTIcFeKpU8SmAcaLPnhi6ee9HtN"
+            }
             appCheckInstance.installAppCheckProviderFactory(
-                RecaptchaAppCheckProviderFactory.getInstance(
-                    context.getString(R.string.recaptcha_site_key)
-                )
+                RecaptchaAppCheckProviderFactory.getInstance(siteKey)
             )
             Log.d(TAG, "Installed Recaptcha App Check Provider Factory")
         }

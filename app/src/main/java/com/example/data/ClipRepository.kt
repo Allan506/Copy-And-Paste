@@ -16,7 +16,11 @@ import kotlinx.coroutines.tasks.await
 private const val TAG = "ClipRepository"
 
 class ClipRepository(context: Context, private val userId: String) {
-    private val dbId = context.getString(R.string.firestore_database_id)
+    private val dbId = try {
+        context.getString(R.string.firestore_database_id)
+    } catch (e: Exception) {
+        "ai-studio-android-clipsync-fadbc0d6-1dcc-4929-8c90-4116fba03e1c"
+    }
     private val firestore = FirebaseFirestore.getInstance(dbId)
     private val clipsCollection = firestore.collection("users").document(userId).collection("clips")
 
