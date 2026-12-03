@@ -183,6 +183,42 @@ fun TextSelectionScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                     }
 
+                    val extractedValue = remember(customText) {
+                        when {
+                            customText.contains("=") -> customText.substringAfter("=").trim()
+                            customText.contains(":") -> customText.substringAfter(":").trim()
+                            else -> null
+                        }?.takeIf { it.isNotBlank() && it != customText }
+                    }
+
+                    if (extractedValue != null) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    customText = extractedValue
+                                    translatedText = null
+                                }
+                                .padding(vertical = 4.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Copiar solo el dato: $extractedValue",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
+
                     Text(
                         text = "Texto a copiar (puedes seleccionarlo o recortarlo aquí):",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),

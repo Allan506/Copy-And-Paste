@@ -333,13 +333,42 @@ fun ClipAppScreen(clipViewModel: ClipViewModel, onSignOut: () -> Unit) {
 
                     Text(
                         text = if (ScreenTextService.instance != null) {
-                            "✅ Servicio ACTIVO. Toca 'Elegir Texto' o pulsa la notificación en cualquier momento para seleccionar qué parte copiar."
+                            "✅ Servicio ACTIVO. Usa el botón flotante en pantalla o pulsa la notificación para seleccionar qué texto copiar."
                         } else {
                             "Permite seleccionar con precisión únicamente el texto que deseas de cualquier página web o aplicación."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                     )
+
+                    if (ScreenTextService.instance != null) {
+                        var floatingEnabled by remember { mutableStateOf(ScreenTextService.isFloatingButtonEnabled) }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Burbuja flotante de copia rápida",
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Switch(
+                                checked = floatingEnabled,
+                                onCheckedChange = { checked ->
+                                    floatingEnabled = checked
+                                    if (checked) {
+                                        ScreenTextService.instance?.showFloatingButton()
+                                    } else {
+                                        ScreenTextService.instance?.removeFloatingButton()
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
